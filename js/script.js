@@ -24,8 +24,8 @@ const FONDOS = {
 // Para agregar más: subí "cantidad" y guardá fondo_st4.jpg, etc. (o usá "extras").
 // El oscurecido se cambia en css/style.css → "--oscuro".
 const FONDOS_IMG = {
-  2: { carpeta: 'img/fondo st/', prefijo: 'fondo_st', cantidad: 3, ext: 'jpg', extras: [] },
-  3: { carpeta: 'img/fondo im/', prefijo: 'fondo_im', cantidad: 4, ext: 'jpg', extras: [] }
+  2: { carpeta: 'img/fondo_st/', prefijo: 'fondo_st', cantidad: 3, ext: 'jpg', extras: [] },
+  3: { carpeta: 'img/fondo_im/', prefijo: 'fondo_im', cantidad: 4, ext: 'jpg', extras: [] }
 };
 const SEGUNDOS_FONDO = 7;   // cada cuántos segundos cambia el fondo
 
