@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feliz Cumpleaños Maylen</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="confeti"></canvas>
+
+<!-- Visor: se abre al tocar una imagen de la colección o un cartelito -->
+<div id="visor" class="visor" hidden role="dialog" aria-modal="true" aria-label="Imagen ampliada">
+  <button class="v-cerrar" aria-label="Cerrar">✕</button>
+  <button class="v-nav v-prev" aria-label="Anterior">‹</button>
+  <img id="visor-img" alt="">
+  <button class="v-nav v-sig" aria-label="Siguiente">›</button>
+</div>
+
+<!-- ESCENA 0: LETRERO DE AURICULARES -->
+<section id="escena-0" class="escena activa">
+  <div class="escena-contenido">
+    <div class="auris" aria-hidden="true">🎧</div>
+    <h2>Antes de empezar</h2>
+    <p class="aviso">Para ver esta sorpresa deberás usar auriculares para una mejor experiencia.</p>
+    <button class="btn-siguiente" onclick="irEscena(1)">Continuar</button>
+  </div>
+</section>
+
+<!-- ESCENA 1: PORTADA CON TOCADISCOS (las canciones se editan en js/script.js → CANCIONES) -->
+<section id="escena-1" class="escena">
+  <div class="portada-contenido">
+    <h1>Feliz Cumpleaños Maylen</h1>
+    <a href="https://drive.google.com/file/d/1FZu3_CylgLXntwYnkd2-_4Iw53OXmb45/view?usp=drive_link" class="btn-drive" target="_blank" rel="noopener">📁 Álbum de fotos en Drive</a>
+    <p class="subtitulo-elegir">Elegí el disco que más te guste</p>
+
+    <div class="tocadiscos">
+      <div class="mueble">
+        <div class="plato-zona">
+          <div class="plato">
+            <div class="vinilo" id="vinilo"><div class="etiqueta"><img id="img-disco" alt="Carátula del disco"></div></div>
+            <div class="eje"></div>
+          </div>
+          <div class="brazo" id="brazo"><div class="contrapeso"></div><div class="varilla"></div></div>
+          <div class="led" id="led"></div>
+        </div>
+        <p class="sonando" id="sonando">Elegí un disco para empezar</p>
+        <div class="reproductor">
+          <button id="btn-play-pause" class="btn-play" aria-label="Reproducir o pausar"></button>
+          <div class="barra-progreso">
+            <span id="tiempo-actual">0:00</span>
+            <input type="range" id="progreso" min="0" value="0" aria-label="Posición de la canción">
+            <span id="tiempo-total">0:00</span>
+          </div>
+          <label class="vol">🔊 <input type="range" id="volumen" min="0" max="1" step="0.05" value="0.8" aria-label="Volumen"></label>
+        </div>
+      </div>
+      <div class="discos" id="lista-discos"></div>
+    </div>
+
+    <audio id="audio-principal" preload="metadata"></audio>
+    <button class="btn-siguiente" onclick="irEscena(2)">Siguiente escena →</button>
+  </div>
+</section>
+
+<!-- ESCENA 2: STRANGER THINGS (las mini imágenes se editan en js/script.js → OBJETOS) -->
+<section id="escena-2" class="escena">
+  <div class="escena-contenido">
+    <h2>Stranger Things</h2>
+    <p>Golpeale a la piñata con el dedo</p>
+    <button class="pinata-wrapper" id="wrap-st" aria-label="Piñata de Stranger Things, tocala para golpearla"></button>
+    <p class="golpes" id="info-st" aria-live="polite"></p>
+    <div class="coleccion" id="col-st"></div>
+    <div class="botones">
+      <button class="btn-sec" id="otra-st" hidden>Otra vez</button>
+      <button class="btn-siguiente" onclick="irEscena(3)">Siguiente escena →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ESCENA 3: IRON MAN / MARVEL -->
+<section id="escena-3" class="escena">
+  <div class="escena-contenido">
+    <h2>Iron Man / Marvel</h2>
+    <p>Golpeale a la piñata con el dedo</p>
+    <button class="pinata-wrapper" id="wrap-im" aria-label="Piñata de Iron Man, tocala para golpearla"></button>
+    <p class="golpes" id="info-im" aria-live="polite"></p>
+    <div class="coleccion" id="col-im"></div>
+    <div class="botones">
+      <button class="btn-sec" id="otra-im" hidden>Otra vez</button>
+      <button class="btn-siguiente" onclick="irEscena(4)">Siguiente escena →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ESCENA 4: AURONPLAY -->
+<section id="escena-4" class="escena">
+  <div class="escena-contenido">
+    <h2>Para la fanática de AuronPlay</h2>
+    <p id="texto-velas"></p>
+    <div class="guirnalda" id="guirnalda"></div>
+    <svg id="torta-svg" viewBox="0 0 360 310" role="img" aria-label="Torta con muchas velas y la cara de AuronPlay"></svg>
+    <div class="botones">
+      <button class="btn-sec" id="soplar">🎤 Soplar</button>
+      <button class="btn-sec" id="apagar-todas">Apagar todas</button>
+    </div>
+    <p id="mensaje-final" class="oculto">¡Feliz cumple, Maylen! 🎉</p>
+    <button class="btn-siguiente" onclick="irEscena(5)">Última sorpresa →</button>
+  </div>
+</section>
+
+<!-- ESCENA 5: VIDEO FINAL (el archivo se configura en js/script.js → VIDEO_FINAL) -->
+<section id="escena-5" class="escena">
+  <div class="escena-contenido ancho">
+    <h2>Una última sorpresa 💗</h2>
+    <div class="marco-video">
+      <video id="video-final" controls playsinline preload="metadata"></video>
+    </div>
+    <p id="fin-video" class="oculto">Feliz cumpleaños, Maylen 🎂</p>
+    <div class="botones">
+      <button class="btn-sec" id="repetir-video">Ver de nuevo</button>
+      <button class="btn-siguiente" onclick="irEscena(1)">Volver al inicio</button>
+    </div>
+  </div>
+</section>
+
+<script src="js/script.js"></script>
+</body>
+</html>
