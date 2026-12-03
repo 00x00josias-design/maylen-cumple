@@ -36,6 +36,9 @@ const CARTELITOS = { carpeta: 'img/auron/', prefijo: 'auron', cantidad: 4, ext: 
 // 🎬 Video de la escena final
 const VIDEO_FINAL = 'video_final/no_muevas_la_montaña.mp4';
 
+// ⏰ Fecha y hora en que se habilita la sorpresa (-03:00 = hora de Argentina)
+const FECHA_APERTURA = new Date('2026-12-03T00:00:00-03:00');
+
 // Arma la lista de archivos: imágenes numeradas + (opcional) videos numerados + extras.
 // Videos: "videos" = cuántos hay, se llaman <prefijoVideo>1.mp4, <prefijoVideo>2.mp4...
 const armar = o => Array.from({length: o.cantidad}, (_, i) => `${o.carpeta}${o.prefijo}${i + 1}.${o.ext}`)
@@ -432,3 +435,24 @@ function confeti() {
     t - t0 < 10500 ? requestAnimationFrame(paso) : g.clearRect(0, 0, c.width, c.height);
   })(t0);
 }
+
+/* ---------- cuenta regresiva de apertura ---------- */
+(function () {
+  const pad = n => String(n).padStart(2, '0');
+  let espero = false, t;
+  function abrir() {
+    clearInterval(t);
+    $('escena-cuenta').classList.remove('activa');
+    $('escena-0').classList.add('activa');
+    if (espero) confeti();
+  }
+  function tick() {
+    const ms = FECHA_APERTURA - Date.now();
+    if (ms <= 0) return abrir();
+    espero = true;
+    const s = Math.floor(ms / 1000), d = Math.floor(s / 86400);
+    $('cuenta').textContent = `${d ? d + 'd ' : ''}${pad(Math.floor(s % 86400 / 3600))}:${pad(Math.floor(s % 3600 / 60))}:${pad(s % 60)}`;
+  }
+  t = setInterval(tick, 1000);
+  tick();
+})();

@@ -25,8 +25,18 @@
   <label>🔊 <input type="range" id="fondo-vol" min="0" max="1" step="0.05" value="0.6" aria-label="Volumen de la música de fondo"></label>
 </div>
 
+<!-- CUENTA REGRESIVA: bloquea la sorpresa hasta la fecha de js/script.js → FECHA_APERTURA -->
+<section id="escena-cuenta" class="escena activa">
+  <div class="escena-contenido">
+    <div class="auris" aria-hidden="true">🎁</div>
+    <h2>Falta poco…</h2>
+    <p class="aviso">Tu sorpresa se abre el 3 de diciembre a las 00:00 (hora de Argentina).</p>
+    <div id="cuenta" class="cuenta" aria-live="off">--:--:--</div>
+  </div>
+</section>
+
 <!-- ESCENA 0: LETRERO DE AURICULARES -->
-<section id="escena-0" class="escena activa">
+<section id="escena-0" class="escena">
   <div class="escena-contenido">
     <div class="auris" aria-hidden="true">🎧</div>
     <h2>Antes de empezar</h2>

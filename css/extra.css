@@ -16,3 +16,7 @@ video.objeto{object-fit:cover;background:#000}
 
 /* ---------- VISOR: video ---------- */
 .visor video{max-width:min(92vw,900px);max-height:86vh;border-radius:12px;box-shadow:0 10px 40px #000a;background:#000}
+
+/* ---------- CUENTA REGRESIVA ---------- */
+#escena-cuenta{background:linear-gradient(180deg,var(--rosa),#ffe5f0)}
+.cuenta{font-size:clamp(2.2rem,12vw,4rem);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:2px}
