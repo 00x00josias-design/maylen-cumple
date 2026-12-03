@@ -5,16 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Feliz Cumpleaños Maylen</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/extra.css">
 </head>
 <body>
 <canvas id="confeti"></canvas>
 
-<!-- Visor: se abre al tocar una imagen de la colección o un cartelito -->
-<div id="visor" class="visor" hidden role="dialog" aria-modal="true" aria-label="Imagen ampliada">
+<!-- Visor: se abre al tocar una imagen/video de la colección o un cartelito -->
+<div id="visor" class="visor" hidden role="dialog" aria-modal="true" aria-label="Contenido ampliado">
   <button class="v-cerrar" aria-label="Cerrar">✕</button>
   <button class="v-nav v-prev" aria-label="Anterior">‹</button>
   <img id="visor-img" alt="">
+  <video id="visor-video" controls playsinline hidden></video>
   <button class="v-nav v-sig" aria-label="Siguiente">›</button>
+</div>
+
+<!-- Control de la música de fondo (se muestra solo en las escenas 2, 3 y 4) -->
+<div id="ctrl-fondo" class="ctrl-fondo" hidden>
+  <button id="fondo-pp" aria-label="Pausar o reproducir la música de fondo">⏸</button>
+  <label>🔊 <input type="range" id="fondo-vol" min="0" max="1" step="0.05" value="0.6" aria-label="Volumen de la música de fondo"></label>
 </div>
 
 <!-- ESCENA 0: LETRERO DE AURICULARES -->
@@ -63,11 +71,11 @@
   </div>
 </section>
 
-<!-- ESCENA 2: STRANGER THINGS (las mini imágenes se editan en js/script.js → OBJETOS) -->
+<!-- ESCENA 2: STRANGER THINGS (las mini imágenes y videos se editan en js/script.js → OBJETOS) -->
 <section id="escena-2" class="escena">
   <div class="escena-contenido">
     <h2>Stranger Things</h2>
-    <p>Golpeale a la piñata con el dedo</p>
+    <p>Golpeale a la piñata con el dedo. Hay videos escondidos 🎬</p>
     <button class="pinata-wrapper" id="wrap-st" aria-label="Piñata de Stranger Things, tocala para golpearla"></button>
     <p class="golpes" id="info-st" aria-live="polite"></p>
     <div class="coleccion" id="col-st"></div>
@@ -82,7 +90,7 @@
 <section id="escena-3" class="escena">
   <div class="escena-contenido">
     <h2>Iron Man / Marvel</h2>
-    <p>Golpeale a la piñata con el dedo</p>
+    <p>Golpeale a la piñata con el dedo. Hay videos escondidos 🎬</p>
     <button class="pinata-wrapper" id="wrap-im" aria-label="Piñata de Iron Man, tocala para golpearla"></button>
     <p class="golpes" id="info-im" aria-live="polite"></p>
     <div class="coleccion" id="col-im"></div>

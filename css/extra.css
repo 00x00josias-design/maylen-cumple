@@ -1,0 +1,18 @@
+/* ---------- 5 discos en el tocadiscos (centrados, en filas de 4) ---------- */
+.discos{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.disco-mini{width:calc(25% - 6px)}
+
+/* ---------- CONTROL DE MÚSICA DE FONDO (escenas 2, 3 y 4) ---------- */
+.ctrl-fondo{position:fixed;top:10px;left:10px;z-index:60;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;border-radius:30px;background:rgba(0,0,0,.6);color:#fff;font-size:.9rem;backdrop-filter:blur(4px)}
+.ctrl-fondo button{width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:#222;font-size:.9rem;line-height:1;display:flex;align-items:center;justify-content:center}
+.ctrl-fondo label{display:flex;align-items:center;gap:6px}
+.ctrl-fondo input{width:90px}
+
+/* ---------- VIDEOS EN LAS PIÑATAS ---------- */
+.mini video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.mini.es-video{position:relative}
+.mini.es-video::after{content:"▶";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;background:rgba(0,0,0,.3);text-shadow:0 0 6px #000}
+video.objeto{object-fit:cover;background:#000}
+
+/* ---------- VISOR: video ---------- */
+.visor video{max-width:min(92vw,900px);max-height:86vh;border-radius:12px;box-shadow:0 10px 40px #000a;background:#000}

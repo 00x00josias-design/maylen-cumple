@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 
 /* =====================================================================
-   ✏️ CONFIGURACIÓN: lo que vas a tocar vos
+   ✏ CONFIGURACIÓN: lo que vas a tocar vos
    ===================================================================== */
 
 // 🎵 Discos del tocadiscos: [título, archivo de audio, carátula]
@@ -10,14 +10,15 @@ const CANCIONES = [
   ['Lágrimas Negras', 'audio/lagrimas.mp3', 'img/discos/lagrimas_negras.jpg'],
   ['Zona de Promesas', 'audio/zona_de_promesas.mp3', 'img/discos/Zona_De_Promesas.jpg'],
   ['Raíz', 'audio/raiz.mp3', 'img/discos/raiz.jpeg'],
-  ['Te llevo para que me lleves', 'audio/te_llevo_para_que_me_lleves.mp3', 'img/discos/te_llevo_para_que_me_lleves.jpeg']
+  ['Te llevo para que me lleves', 'audio/te_llevo_para_que_me_lleves.mp3', 'img/discos/te_llevo_para_que_me_lleves.jpeg'],
+  ['From the Start', 'audio/From_The_Start.mp3', 'img/discos/from_the_star.jpg']
 ];
 
 // 🎬 Música de fondo de cada escena
 const FONDOS = {
   2: 'audio/Kyle_Dixon.mp3',
   3: 'audio/shoot_to_thrill.mp3',
-  4: 'audio/From_The_Start.mp3'
+  4: 'audio/auron_camarón.mp3'
 };
 
 // 🌄 Fondos que cambian suavemente en las escenas 2 y 3.
@@ -35,14 +36,18 @@ const CARTELITOS = { carpeta: 'img/auron/', prefijo: 'auron', cantidad: 4, ext: 
 // 🎬 Video de la escena final
 const VIDEO_FINAL = 'video_final/no_muevas_la_montaña.mp4';
 
-const armar = o => Array.from({length: o.cantidad}, (_, i) => `${o.carpeta}${o.prefijo}${i + 1}.${o.ext}`).concat(o.extras);
+// Arma la lista de archivos: imágenes numeradas + (opcional) videos numerados + extras.
+// Videos: "videos" = cuántos hay, se llaman <prefijoVideo>1.mp4, <prefijoVideo>2.mp4...
+const armar = o => Array.from({length: o.cantidad}, (_, i) => `${o.carpeta}${o.prefijo}${i + 1}.${o.ext}`)
+  .concat(Array.from({length: o.videos || 0}, (_, i) => `${o.carpeta}${o.prefijoVideo}${i + 1}.${o.extVideo || 'mp4'}`))
+  .concat(o.extras);
 
-// 🖼️ Mini imágenes que salen de las piñatas.
-// Para agregar más: subí "cantidad" y guardá la imagen con el siguiente número
-//   (ej: st8.jpg, st9.jpg...). Si tiene otro nombre u otra extensión, ponela en "extras".
+// 🖼 Mini imágenes y 🎞 videos (clips de TikTok) que salen de las piñatas.
+// Para agregar más imágenes: subí "cantidad". Para más videos: subí "videos" y guardá
+// el clip con el siguiente número (ej: video_st4.mp4).
 const OBJETOS = {
-  st: { carpeta: 'img/objetos-st/', prefijo: 'st', cantidad: 7, ext: 'jpg', extras: [] },
-  im: { carpeta: 'img/objetos-im/', prefijo: 'im', cantidad: 8, ext: 'jpg', extras: [] }
+  st: { carpeta: 'img/objetos-st/', prefijo: 'st', cantidad: 7, ext: 'jpg', videos: 3, prefijoVideo: 'video_st', extras: [] },
+  im: { carpeta: 'img/objetos-im/', prefijo: 'im', cantidad: 8, ext: 'jpg', videos: 3, prefijoVideo: 'video_im', extras: [] }
   // ejemplo de extras: extras: ['img/objetos-st/waffle.png', 'img/objetos-st/dado.webp']
 };
 
@@ -52,11 +57,14 @@ const AL_ROMPERSE = 18;    // mini imágenes que salen cuando se rompe
 const TOTAL_VELAS = 17;    // velas de la torta
 const CARA_AURON = 'img/auron/auron.jpg';
 
+const esVideo = s => /\.(mp4|webm|mov|m4v)$/i.test(s);
+
 /* =====================================================================
    TOCADISCOS
    ===================================================================== */
 const audio = $('audio-principal'), audioFondo = new Audio();
 audioFondo.loop = true;
+audioFondo.volume = $('fondo-vol').value;
 let actual = -1;
 
 const fmt = s => isNaN(s) ? '0:00' : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -94,23 +102,47 @@ audio.addEventListener('timeupdate', () => {
 });
 audio.addEventListener('pause', () => $('brazo').style.transform = '');
 $('progreso').oninput = () => audio.currentTime = $('progreso').value;
-$('volumen').oninput = e => { audio.volume = e.target.value; audioFondo.volume = e.target.value; };
+$('volumen').oninput = e => { audio.volume = e.target.value; };
 $('btn-play-pause').onclick = () => {
   if (actual < 0) return elegir(0);
   audio.paused ? audio.play().catch(() => {}) : audio.pause();
 };
 
 /* =====================================================================
+   MÚSICA DE FONDO: control de pausa y volumen (escenas 2, 3 y 4)
+   ===================================================================== */
+let escenaActual = 0, pausaUsuario = false, pausadoPorVisor = false;
+
+audioFondo.addEventListener('play', () => $('fondo-pp').textContent = '⏸');
+audioFondo.addEventListener('pause', () => $('fondo-pp').textContent = '▶');
+$('fondo-vol').oninput = e => { audioFondo.volume = e.target.value; };
+$('fondo-pp').onclick = () => {
+  if (audioFondo.paused) { pausaUsuario = false; pausadoPorVisor = false; audioFondo.play().catch(() => {}); }
+  else { pausaUsuario = true; audioFondo.pause(); }
+};
+// Al abrir un video se silencia la música sola; al cerrarlo (o pasar a una imagen) vuelve.
+function pausarFondoPorVideo() {
+  if (!audioFondo.paused) { pausadoPorVisor = true; audioFondo.pause(); }
+}
+function reanudarFondo() {
+  if (!pausadoPorVisor) return;
+  pausadoPorVisor = false;
+  if (!pausaUsuario && FONDOS[escenaActual]) audioFondo.play().catch(() => {});
+}
+
+/* =====================================================================
    ESCENAS
    ===================================================================== */
 function irEscena(n) {
+  escenaActual = n; pausaUsuario = false; pausadoPorVisor = false;
   document.querySelectorAll('.escena').forEach(e => e.classList.remove('activa'));
   $('escena-' + n).classList.add('activa');
   audio.pause(); audioFondo.pause(); $('video-final').pause();
   clearInterval(timerFondo);
+  $('ctrl-fondo').hidden = !FONDOS[n];
   if (FONDOS_IMG[n]) rotarFondo(n);
   if (n === 5) $('video-final').play().catch(() => {});
-  if (FONDOS[n]) { audioFondo.src = FONDOS[n]; audioFondo.volume = audio.volume; audioFondo.play().catch(() => {}); }
+  if (FONDOS[n]) { audioFondo.src = FONDOS[n]; audioFondo.volume = $('fondo-vol').value; audioFondo.play().catch(() => {}); }
   scrollTo(0, 0);
 }
 
@@ -135,15 +167,29 @@ function rotarFondo(n) {
 }
 
 /* =====================================================================
-   VISOR DE IMÁGENES (colección y cartelitos)
+   VISOR (imágenes y videos de la colección, y cartelitos)
    ===================================================================== */
 let vLista = [], vIdx = 0;
 function mostrarVisor() {
-  $('visor-img').src = vLista[vIdx];
+  const src = vLista[vIdx], vid = $('visor-video'), img = $('visor-img');
+  vid.pause();
+  if (esVideo(src)) {
+    img.hidden = true; vid.hidden = false;
+    vid.src = src; vid.play().catch(() => {});
+    pausarFondoPorVideo();
+  } else {
+    vid.hidden = true; vid.removeAttribute('src'); vid.load();
+    img.hidden = false; img.src = src;
+    reanudarFondo();
+  }
   document.querySelectorAll('.v-nav').forEach(b => b.hidden = vLista.length < 2);
 }
 function abrirVisor(lista, i) { vLista = lista; vIdx = Math.max(i, 0); mostrarVisor(); $('visor').hidden = false; }
-const cerrarVisor = () => { $('visor').hidden = true; };
+const cerrarVisor = () => {
+  $('visor').hidden = true;
+  const vid = $('visor-video'); vid.pause(); vid.removeAttribute('src'); vid.load();
+  reanudarFondo();
+};
 const moverVisor = d => { vIdx = (vIdx + d + vLista.length) % vLista.length; mostrarVisor(); };
 $('visor').onclick = e => { if (e.target === $('visor')) cerrarVisor(); };
 document.querySelector('.v-cerrar').onclick = cerrarVisor;
@@ -208,6 +254,20 @@ const hallados = {st: new Set(), im: new Set()};
 const COL = {st: ['#ff2a3d', '#fff', '#4de1ff', '#ffd23f'], im: ['#c8102e', '#f0b429', '#fff', '#4de1ff']};
 const r = (a, b) => a + Math.random() * (b - a);
 
+// Crea la miniatura: <img> para imágenes, <video> mudo (primer cuadro) para clips
+function medio(src, cls) {
+  if (esVideo(src)) {
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'metadata';
+    v.src = src + '#t=0.1';
+    if (cls) v.className = cls;
+    return v;
+  }
+  const im = new Image(); im.src = src; im.alt = '';
+  if (cls) im.className = cls;
+  return im;
+}
+
 function info(t) {
   $('info-' + t).textContent = `Golpes ${estadoP[t].n}/${GOLPES}  ·  Descubiertos ${hallados[t].size}/${lista(t).length}`;
 }
@@ -225,7 +285,7 @@ function lanzar(t, cant) {
   const pool = lista(t), b = $('wrap-' + t).getBoundingClientRect();
   for (let i = 0; i < cant; i++) {
     const src = pool[Math.floor(Math.random() * pool.length)];
-    const im = new Image(); im.className = 'objeto'; im.src = src; im.onerror = () => im.remove();
+    const im = medio(src, 'objeto'); im.onerror = () => im.remove();
     const x0 = b.left + b.width / 2 - 23 + r(-25, 25), y0 = b.top + b.height * .5;
     im.style.cssText = `left:${x0}px;top:${y0}px`;
     document.body.appendChild(im);
@@ -240,8 +300,9 @@ function lanzar(t, cant) {
       if (!hallados[t].has(src)) {
         hallados[t].add(src);
         const b = document.createElement('button');
-        b.className = 'mini'; b.setAttribute('aria-label', 'Ver imagen ampliada');
-        const m = new Image(); m.src = src; m.alt = ''; b.appendChild(m);
+        b.className = 'mini'; b.setAttribute('aria-label', esVideo(src) ? 'Ver video' : 'Ver imagen ampliada');
+        if (esVideo(src)) b.classList.add('es-video');
+        b.appendChild(medio(src));
         b.onclick = () => abrirVisor([...hallados[t]], [...hallados[t]].indexOf(src));
         $('col-' + t).appendChild(b); info(t);
       }
@@ -315,7 +376,7 @@ armar(CARTELITOS).forEach((src, i, todas) => {
 });
 
 let quedan = TOTAL_VELAS, stream = null, ctx = null;
-function textoVelas() { $('texto-velas').textContent = quedan ? `Quedan ${quedan} velas. Soplá o tocá cada llama 🕯️` : ''; }
+function textoVelas() { $('texto-velas').textContent = quedan ? `Quedan ${quedan} velas. Soplá o tocá cada llama 🕯` : ''; }
 function revisar() {
   textoVelas();
   if (quedan > 0) return;
