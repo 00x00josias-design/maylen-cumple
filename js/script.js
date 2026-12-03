@@ -12,6 +12,7 @@ const CANCIONES = [
   ['Raíz', 'audio/raiz.mp3', 'img/discos/raiz.jpeg'],
   ['Te llevo para que me lleves', 'audio/te_llevo_para_que_me_lleves.mp3', 'img/discos/te_llevo_para_que_me_lleves.jpeg'],
   ['From the Start', 'audio/From_The_Start.mp3', 'img/discos/from_the_star.jpg']
+  ['Hasta dónde te quiero', 'audio/hasta_donde_te_quiero.mp3', 'img/discos/hasta_donde_te_quiero.jpeg']
 ];
 
 // 🎬 Música de fondo de cada escena
